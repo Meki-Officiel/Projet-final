@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini-Jeu Interactif</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    #game {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      background: #fff;
+      border: 2px solid #ccc;
+      margin: 20px auto;
+      overflow: hidden;
+    }
+
+    .circle {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .circle:hover {
+      transform: scale(1.1);
+    }
+
+    #score {
+      font-size: 20px;
+      margin-top: 10px;
+    }
+
+    #message {
+      font-size: 24px;
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎯 Clique sur le cercle ROUGE !</h1>
+  <div id="score">Score : 0</div>
+  <div id="message"></div>
+  <div id="game"></div>
+
+  <script>
+    const game = document.getElementById('game');
+    const scoreDisplay = document.getElementById('score');
+    const message = document.getElementById('message');
+    let score = 0;
+
+    function createCircle() {
+      const circle = document.createElement('div');
+      circle.classList.add('circle');
+
+      const isTarget = Math.random() < 0.5;
+      circle.style.backgroundColor = isTarget ? 'red' : getRandomColor();
+
+      const x = Math.random() * (game.clientWidth - 60);
+      const y = Math.random() * (game.clientHeight - 60);
+      circle.style.left = `${x}px`;
+      circle.style.top = `${y}px`;
+
+      game.appendChild(circle);
+
+      circle.addEventListener('click', () => {
+        if (isTarget) {
+          score++;
+          scoreDisplay.textContent = `Score : ${score}`;
+          message.textContent = '';
+        } else {
+          message.textContent = '💥 Mauvais cercle ! Score réinitialisé.';
+          score = 0;
+          scoreDisplay.textContent = `Score : ${score}`;
+        }
+        circle.remove();
+        createCircle();
+      });
+
+      // Retire le cercle au bout de 3s si non cliqué
+      setTimeout(() => {
+        if (game.contains(circle)) {
+          circle.remove();
+          createCircle();
+        }
+      }, 3000);
+    }
+
+    function getRandomColor() {
+      const colors = ['blue', 'green', 'yellow', 'orange', 'purple', 'black'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    // Lancer le jeu
+    createCircle();
+  </script>
+</body>
+</html>
